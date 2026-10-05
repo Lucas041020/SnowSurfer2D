@@ -4,20 +4,38 @@ using UnityEngine.InputSystem;
 public class PlayerControler : MonoBehaviour
 {
     [SerializeField] private float torqueAmount;
+    [SerializeField] private float bootsSpeed;
+    [SerializeField] private Collider2D boardCollider;
+    [SerializeField] private ParticleSystem snowEffect; // Particle effect to play when the player boosts
+
+
+
+    SurfaceEffector2D surfaceEffector2D;
+
+    private float baseSpeed;
+    private bool isOnFloor = false, isBoosting = false, canControlPlayer = true;
+
     InputAction moveAction;
     Vector2 moveInput;
     Rigidbody2D rb;
+
+    public bool CanControlPlayer { get => canControlPlayer; set => canControlPlayer = value; }
 
     void Start()
     {
         moveAction = InputSystem.actions.FindAction("Move");
         rb = GetComponent<Rigidbody2D>();
+        surfaceEffector2D = FindAnyObjectByType<SurfaceEffector2D>();
+        baseSpeed = surfaceEffector2D.speed;
     }
 
     // Update is called once per frame
     void Update()
     {
+        if (!canControlPlayer) return;
         PlayerTorque();
+        BoostPlayer();
+        SnowEffect();
     }
 
 /// <summary>
@@ -37,4 +55,54 @@ public class PlayerControler : MonoBehaviour
             rb.AddTorque(-torqueAmount);
         }
     }
+
+    void BoostPlayer()
+    {
+        //Increase the player's speed when the up arrow key is pressed.
+        //Surface Efector speed os increased to bootsSpeed.
+        if (moveInput.y > 0)
+        {
+            surfaceEffector2D.speed = bootsSpeed;
+            isBoosting = true;
+        }
+        else
+        {
+            surfaceEffector2D.speed = baseSpeed;
+            isBoosting = false;
+        }
+    }
+
+    void SnowEffect()
+    {
+        if(isBoosting && isOnFloor)
+        {
+            if(!snowEffect.isPlaying)
+            {
+                snowEffect.Play();
+            }
+        }
+        else
+        {
+            snowEffect.Stop();
+        }
+    }
+
+    void OnCollisionEnter2D(Collision2D collision)
+    {
+        int layerIndex = LayerMask.NameToLayer("Floor");
+        if(collision.otherCollider == boardCollider && collision.gameObject.layer == layerIndex)
+        {
+            isOnFloor = true;
+        }
+    }
+
+    void OnCollisionExit2D(Collision2D collision)
+    {
+        int layerIndex = LayerMask.NameToLayer("Floor");
+        if(collision.otherCollider == boardCollider && collision.gameObject.layer == layerIndex)
+        {
+            isOnFloor = false;
+        }
+    }
+
 }

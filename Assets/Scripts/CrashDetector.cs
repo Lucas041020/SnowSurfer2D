@@ -3,15 +3,23 @@ using UnityEngine.SceneManagement;
 
 public class CrashDetector : MonoBehaviour
 {
-    void OnTriggerEnter2D(Collider2D other)
-    {
-        int layerIndex = LayerMask.NameToLayer("Floor");
+    [SerializeField] private ParticleSystem crashEffect; // Particle effect to play when the player crashes
+    [SerializeField] private Collider2D headCollider;
 
-        if(other.gameObject.layer == layerIndex)
+    PlayerControler playerControler;
+
+    void Start()
+    {
+        playerControler = FindAnyObjectByType<PlayerControler>();
+    }
+
+    void OnCollisionEnter2D(Collision2D other)
+    {
+        if(other.otherCollider == headCollider)
         {
-            Debug.Log("Player crashed!");
-            //TO_DO: Add logic to handle what happens when the player is crashed (e.g., restart level, show UI, etc.)
-            Invoke(nameof(ReloadScene),0); //Reload the scene immediately
+            playerControler.CanControlPlayer = false; // Disable player control
+            crashEffect.Play(); // Play the crash effect
+            Invoke(nameof(ReloadScene),1f); //Reload the scene immediately
         }
     }
 
