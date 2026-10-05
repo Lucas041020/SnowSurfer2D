@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -7,17 +8,20 @@ public class PlayerControler : MonoBehaviour
     [SerializeField] private float bootsSpeed;
     [SerializeField] private Collider2D boardCollider;
     [SerializeField] private ParticleSystem snowEffect; // Particle effect to play when the player boosts
-
-
+    [SerializeField] private ScoreManager scoreManager; // Reference to the ScoreManager script
 
     SurfaceEffector2D surfaceEffector2D;
+    Rigidbody2D rb;
 
     private float baseSpeed;
-    private bool isOnFloor = false, isBoosting = false, canControlPlayer = true;
-
+    private bool isOnFloor = false; 
+    private bool isBoosting = false;
+    private bool canControlPlayer = true;
     InputAction moveAction;
     Vector2 moveInput;
-    Rigidbody2D rb;
+    float previousRotation; // Variable to store the previous rotation of the player
+    float totalRotation; // Variable to store the total rotation of the player
+    int flipCount; // Variable to store the number of flips completed by the player
 
     public bool CanControlPlayer { get => canControlPlayer; set => canControlPlayer = value; }
 
@@ -36,6 +40,23 @@ public class PlayerControler : MonoBehaviour
         PlayerTorque();
         BoostPlayer();
         SnowEffect();
+        CalculateFlips();
+    }
+
+    private void CalculateFlips()
+    {
+        //Get the current rotation of the player in degrees around the z-axis
+        float currentRotation = transform.rotation.eulerAngles.z;
+        // Calculate the change in rotation since the last frame and add it to the total rotation
+        totalRotation += Mathf.DeltaAngle(previousRotation, currentRotation);
+        if (Mathf.Abs(totalRotation) > 340)
+        {
+            flipCount++;
+            scoreManager.AddScore(flipCount*100); // Update the score in the ScoreManager
+            totalRotation = 0;
+        }
+
+        previousRotation = currentRotation;
     }
 
 /// <summary>
