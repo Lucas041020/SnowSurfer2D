@@ -1,3 +1,4 @@
+using System;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -14,6 +15,8 @@ public class PlayerControler : MonoBehaviour
     Rigidbody2D rb;
 
     private float baseSpeed;
+    private float originalTorque;
+    private float originalInertia;
     private bool isOnFloor = false; 
     private bool isBoosting = false;
     private bool canControlPlayer = true;
@@ -23,12 +26,16 @@ public class PlayerControler : MonoBehaviour
     float totalRotation; // Variable to store the total rotation of the player
     int flipCount; // Variable to store the number of flips completed by the player
 
+    int activePowerUps;// Variable to track the number of active power-ups
+
     public bool CanControlPlayer { get => canControlPlayer; set => canControlPlayer = value; }
 
     void Start()
     {
         moveAction = InputSystem.actions.FindAction("Move");
         rb = GetComponent<Rigidbody2D>();
+        originalTorque = torqueAmount;
+        originalInertia = rb.inertia;
         surfaceEffector2D = FindAnyObjectByType<SurfaceEffector2D>();
         baseSpeed = surfaceEffector2D.speed;
     }
@@ -67,13 +74,16 @@ public class PlayerControler : MonoBehaviour
     void PlayerTorque()
     {
         moveInput = moveAction.ReadValue<Vector2>();
+
+        float adjustedTorque = torqueAmount * originalInertia / rb.inertia; // Adjust torque based on the current inertia of the Rigidbody2D
+
         if(moveInput.x < 0)
         {
-            rb.AddTorque(torqueAmount);
+            rb.AddTorque(adjustedTorque);
         }
         else if(moveInput.x > 0)
         {
-            rb.AddTorque(-torqueAmount);
+            rb.AddTorque(-adjustedTorque);
         }
     }
 
@@ -126,4 +136,26 @@ public class PlayerControler : MonoBehaviour
         }
     }
 
+    public void ApplyPowerUp(PowerUpScriptableObject powerUpData)
+    {
+        activePowerUps++; // Increment the count of active power-ups
+        if (powerUpData.PowerUpType == "Speed")
+        {
+            baseSpeed += powerUpData.PowerUpValue; // Increase the player's speed by the power-up value
+            bootsSpeed += powerUpData.PowerUpValue; // Increase the player's speed by the power-up value
+        }
+    }
+
+    public void DeactivatePowerUp(PowerUpScriptableObject powerUpData)
+    {
+        activePowerUps--; // Decrement the count of active power-ups
+        if(activePowerUps == 0)
+        {
+            if (powerUpData.PowerUpType == "Speed")
+            {
+                baseSpeed -= powerUpData.PowerUpValue; // Decrease the player's speed by the power-up value
+                bootsSpeed -= powerUpData.PowerUpValue; // Decrease the player's speed by the power-up value
+            }
+        }
+    }
 }
