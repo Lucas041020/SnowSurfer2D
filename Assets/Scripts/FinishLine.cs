@@ -12,12 +12,25 @@ public class FinishLine : MonoBehaviour
         {
             Debug.Log("Player reached the finish line!");
             finishEffect.Play(); // Play the celebration effect
-            Invoke(nameof(ReloadScene), reloadDelay);
+            int UnlockedLevel = PlayerPrefs.GetInt("unlockedLevel", 1);
+            PlayerPrefs.SetInt("unlockedLevel", UnlockedLevel + 1);
+            Invoke(nameof(NextLevel), reloadDelay);
         }
     }
 
-    private void ReloadScene()
+    private void NextLevel()
     {
-        SceneManager.LoadScene(SceneManager.GetSceneByName("Level1").buildIndex);
+        int unlockedlevel = PlayerPrefs.GetInt("unlockedLevel", 1);
+        PlayerPrefs.SetInt("unlockedLevel", unlockedlevel);
+        PlayerPrefs.Save();
+        if(unlockedlevel > 4)
+        {
+            SceneManager.LoadScene("Menu"); //TODO: Go to win scene
+            return;
+        }
+        else
+        {
+            SceneManager.LoadScene($"Level{unlockedlevel+1}");
+        }
     }
 }
