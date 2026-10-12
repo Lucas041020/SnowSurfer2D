@@ -25,15 +25,15 @@ AnimationClip:
         time: 0
         value: -230.50055
         inSlope: 0
-        outSlope: 168.62
+        outSlope: 129.58934
         tangentMode: 69
         weightedMode: 0
         inWeight: 0.33333334
         outWeight: 0.33333334
       - serializedVersion: 3
-        time: 5
-        value: 612.5994
-        inSlope: 168.62
+        time: 9.333333
+        value: 979
+        inSlope: 129.58934
         outSlope: 0
         tangentMode: 69
         weightedMode: 0
@@ -71,7 +71,7 @@ AnimationClip:
     m_AdditiveReferencePoseClip: {fileID: 0}
     m_AdditiveReferencePoseTime: 0
     m_StartTime: 0
-    m_StopTime: 5
+    m_StopTime: 9.333333
     m_OrientationOffsetY: 0
     m_Level: 0
     m_CycleOffset: 0
@@ -95,15 +95,15 @@ AnimationClip:
         time: 0
         value: -230.50055
         inSlope: 0
-        outSlope: 168.62
+        outSlope: 129.58934
         tangentMode: 69
         weightedMode: 0
         inWeight: 0.33333334
         outWeight: 0.33333334
       - serializedVersion: 3
-        time: 5
-        value: 612.5994
-        inSlope: 168.62
+        time: 9.333333
+        value: 979
+        inSlope: 129.58934
         outSlope: 0
         tangentMode: 69
         weightedMode: 0

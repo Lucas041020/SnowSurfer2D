@@ -3,11 +3,6 @@ using UnityEngine.SceneManagement;
 
 public class MenuManager : MonoBehaviour
 {
-    public void PlayGame()
-    {
-        // Load the level1 scene when the player clicks the "Play" button
-        SceneManager.LoadScene("Level1");
-    }
 
     public void QuitGame()
     {

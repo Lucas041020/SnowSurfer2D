@@ -640,7 +640,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5660c973729013241aff7c1feb810b71, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FinishLine
-  reloadDelay: 0
+  reloadDelay: 1
   finishEffect: {fileID: 1301867773}
 --- !u!1 &141861426
 GameObject:
@@ -5852,7 +5852,7 @@ Transform:
   m_GameObject: {fileID: 836668662}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 39.02, y: 36.06, z: 0}
+  m_LocalPosition: {x: 39.02, y: 32.23, z: 0}
   m_LocalScale: {x: 0.50503, y: 0.50503, z: 0.50503}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -10696,7 +10696,7 @@ Rigidbody2D:
     m_Bits: 0
   m_Interpolate: 0
   m_SleepingMode: 1
-  m_CollisionDetection: 0
+  m_CollisionDetection: 1
   m_Constraints: 0
 --- !u!70 &1495765288
 CapsuleCollider2D:
