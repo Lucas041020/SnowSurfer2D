@@ -10685,7 +10685,7 @@ Rigidbody2D:
   m_UseAutoMass: 1
   m_Mass: 2.235419
   m_LinearDamping: 0
-  m_AngularDamping: 10
+  m_AngularDamping: 3.5
   m_GravityScale: 1.5
   m_Material: {fileID: 0}
   m_IncludeLayers:
@@ -10747,7 +10747,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 982b43cd4d361d64f87d5085f8baf532, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerControler
-  torqueAmount: 26
+  torqueAmount: 50
   bootsSpeed: 35
   boardCollider: {fileID: 1495765288}
   snowEffect: {fileID: 298147534}

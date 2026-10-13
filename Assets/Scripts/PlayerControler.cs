@@ -44,17 +44,29 @@ public class PlayerControler : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (!canControlPlayer)
+        {
+            snowEffect.Stop();
+            return;
+        }
+
+        moveInput = moveAction.ReadValue<Vector2>();
+        SnowEffect();
+    }
+
+    void FixedUpdate()
+    {
         if (!canControlPlayer) return;
+
         PlayerTorque();
         BoostPlayer();
-        SnowEffect();
         CalculateFlips();
     }
 
     private void CalculateFlips()
     {
         //Get the current rotation of the player in degrees around the z-axis
-        float currentRotation = transform.rotation.eulerAngles.z;
+        float currentRotation = rb.rotation;
         // Calculate the change in rotation since the last frame and add it to the total rotation
         totalRotation += Mathf.DeltaAngle(previousRotation, currentRotation);
         if (Mathf.Abs(totalRotation) > 340)
@@ -74,7 +86,6 @@ public class PlayerControler : MonoBehaviour
 /// </summary>
     void PlayerTorque()
     {
-        moveInput = moveAction.ReadValue<Vector2>();
 
         float adjustedTorque = torqueAmount * originalInertia / rb.inertia; // Adjust torque based on the current inertia of the Rigidbody2D
 
