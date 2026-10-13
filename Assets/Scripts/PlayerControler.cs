@@ -87,7 +87,7 @@ public class PlayerControler : MonoBehaviour
     void PlayerTorque()
     {
 
-        float adjustedTorque = torqueAmount * originalInertia / rb.inertia; // Adjust torque based on the current inertia of the Rigidbody2D
+        float adjustedTorque = torqueAmount * rb.inertia / originalInertia; // Adjust torque based on the current inertia of the Rigidbody2D
 
         if(moveInput.x < 0)
         {
