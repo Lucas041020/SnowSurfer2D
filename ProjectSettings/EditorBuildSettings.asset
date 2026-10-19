@@ -9,19 +9,22 @@ EditorBuildSettings:
     path: Assets/Scenes/Menu.unity
     guid: 4ae7f70097755c649870a32864e0236b
   - enabled: 1
-    path: Assets/Scenes/SelectCharacter.unity
-    guid: 3aea59d46938b874fbad3fbcf04d0aaf
-  - enabled: 1
-    path: Assets/Scenes/SelectLevel.unity
-    guid: f7a928f4c5205a34e8c8da86b813a967
-  - enabled: 1
-    path: Assets/Scenes/Credits.unity
-    guid: 6e44a6988d8d38148ad04ebc8a297157
-  - enabled: 1
     path: Assets/Scenes/Level1.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
   - enabled: 1
     path: Assets/Scenes/Level2.unity
-    guid: a173a70d1d0050a4495488ff7f1de379
+    guid: 404d8cdc4ad4f7d4faae3674c7d5042e
+  - enabled: 1
+    path: Assets/Scenes/Level3.unity
+    guid: 750adfe6e723cad4783765fd9f46f4cd
+  - enabled: 1
+    path: Assets/Scenes/SelectLevel.unity
+    guid: f7a928f4c5205a34e8c8da86b813a967
+  - enabled: 1
+    path: Assets/Scenes/SelectCharacter.unity
+    guid: 3aea59d46938b874fbad3fbcf04d0aaf
+  - enabled: 1
+    path: Assets/Scenes/Credits.unity
+    guid: 6e44a6988d8d38148ad04ebc8a297157
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

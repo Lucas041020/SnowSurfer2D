@@ -4,43 +4,96 @@ using UnityEngine.InputSystem;
 public class PlayerControler : MonoBehaviour
 {
     [SerializeField] private float bootsSpeed;
-    [SerializeField] private Collider2D feetCollider;
+    [SerializeField] private float jumpSpeed = 10f;
+    [SerializeField] private BoxCollider2D feetCollider;
+    [SerializeField] private BoxCollider2D bodyCollider;
+    [SerializeField] private float crouchHeightRatio = 0.55f;
     [SerializeField] private ParticleSystem runEffect; // Particle effect to play when the player boosts
-    [SerializeField] private ScoreManager scoreManager; // Reference to the ScoreManager script
+    [SerializeField] private float coyoteTime = 0.15f;
 
-    SurfaceEffector2D surfaceEffector2D;
-    Rigidbody2D rb;
+    private enum HitboxState
+    {
+        Normal,
+        Crouching,
+        Jumping
+    }
+
+    private HitboxState currentHitboxState = HitboxState.Normal;
+    private SurfaceEffector2D surfaceEffector2D;
+    private Rigidbody2D rb;
+    private InputAction moveAction;
+    private InputAction jumpAction;
+    private InputAction crouchAction;
+    private Vector2 moveInput;
+    private Vector2 normalBodySize;
+    private Vector2 normalBodyOffset;
+    private Vector2 normalFeetSize;
+    private Vector2 normalFeetOffset;
+    private Vector2 jumpBodyOffset;
+    private Vector2 jumpFeetOffset;
+    private Vector2 crouchBodySize;
+    private Vector2 crouchBodyOffset;
+    private Animator animator;
+    private PlayerDeath playerDeath;
 
     private float baseSpeed;
+    private float coyoteTimeCounter;
     private bool isOnFloor = false; 
     private bool isBoosting = false;
     private bool canControlPlayer = true;
-    InputAction moveAction;
-    Vector2 moveInput;
+    private bool hasJumped;
 
-    int activePowerUps;// Variable to track the number of active power-ups
-
-    public bool CanControlPlayer { get => canControlPlayer; set => canControlPlayer = value; }
+    public bool CanControlPlayer => canControlPlayer;
 
     void Start()
     {
+        jumpAction = InputSystem.actions.FindAction("Jump");
         moveAction = InputSystem.actions.FindAction("Move");
+        crouchAction = InputSystem.actions.FindAction("Crouch");
+
         rb = GetComponent<Rigidbody2D>();
         surfaceEffector2D = FindAnyObjectByType<SurfaceEffector2D>();
+        animator = GetComponentInChildren<Animator>();
+        playerDeath = GetComponent<PlayerDeath>();
+
         baseSpeed = surfaceEffector2D.speed;
+
+        normalBodySize = bodyCollider.size;
+        normalBodyOffset = bodyCollider.offset;
+        normalFeetSize = feetCollider.size;
+        normalFeetOffset = feetCollider.offset;
+
+        jumpBodyOffset = new Vector2(0f,0.12f);
+        jumpFeetOffset = new Vector2(0f,0.12f);
+
+        crouchBodySize = new Vector2(
+            normalBodySize.x,normalBodySize.y * crouchHeightRatio
+        );
+        crouchBodyOffset = normalBodyOffset - new Vector2(
+            0f,
+        (normalBodySize.y - crouchBodySize.y) / 2f
+        );
+
     }
 
     // Update is called once per frame
     void Update()
     {
-        if (!canControlPlayer)
+        if (!canControlPlayer) return;
+
+        animator.SetBool("IsGrounded", isOnFloor);
+
+        if (isOnFloor && playerDeath != null)
         {
-            runEffect.Stop();
-            return;
+            playerDeath.RegisterGroundHeight(transform.position.y);
         }
 
         moveInput = moveAction.ReadValue<Vector2>();
+
         RunEffect();
+        UpdateCoyoteTime();
+        UpdateHitbox();
+        JumpPlayer();
     }
 
     void FixedUpdate()
@@ -66,23 +119,141 @@ public class PlayerControler : MonoBehaviour
         }
     }
 
-    void JumpPlayer()
+    void UpdateHitbox()
     {
-        if()
-    }
+        HitboxState newState;
 
-    void RunEffect()
-    {
-        if(isBoosting && isOnFloor)
+        if (!isOnFloor)
         {
-            if(!runEffect.isPlaying)
-            {
-                runEffect.Play();
-            }
+            newState = HitboxState.Jumping;
+        }
+        else if (crouchAction.IsPressed())
+        {
+            newState = HitboxState.Crouching;
         }
         else
         {
+            newState = HitboxState.Normal;
+        }
+
+        if (newState != currentHitboxState)
+        {
+            SetHitbox(newState);
+        }
+    }
+
+    void SetHitbox(HitboxState newState)
+    {
+        if (currentHitboxState == HitboxState.Jumping &&
+            newState != HitboxState.Jumping)
+        {
+            float previousBottom =
+                feetCollider.offset.y - feetCollider.size.y / 2f;
+
+            float restoredBottom =
+                normalFeetOffset.y - normalFeetSize.y / 2f;
+
+            float compensationY =
+                (previousBottom - restoredBottom) * feetCollider.transform.lossyScale.y;
+
+            rb.position += Vector2.up * compensationY;
+        }
+        currentHitboxState = newState;
+
+        switch (newState)
+        {
+            case HitboxState.Normal:
+
+                bodyCollider.size = normalBodySize;
+                bodyCollider.offset = normalBodyOffset;
+
+                feetCollider.size = normalFeetSize;
+                feetCollider.offset = normalFeetOffset;
+
+                break;
+
+            case HitboxState.Crouching:
+
+                bodyCollider.size = crouchBodySize;
+                bodyCollider.offset = crouchBodyOffset;
+
+                feetCollider.size = normalFeetSize;
+                feetCollider.offset = normalFeetOffset;
+
+                break;
+
+            case HitboxState.Jumping:
+
+                bodyCollider.size = normalBodySize;
+                bodyCollider.offset = normalBodyOffset + jumpBodyOffset;
+                feetCollider.size = normalFeetSize;
+                feetCollider.offset = normalFeetOffset + jumpFeetOffset;
+                break;
+        }
+
+        animator.SetBool("IsCrouching", newState == HitboxState.Crouching);
+    }
+
+    void JumpPlayer()
+    {
+        if (jumpAction.WasPressedThisFrame() &&
+            coyoteTimeCounter > 0f &&
+            !hasJumped)
+            {
+                rb.linearVelocityY = jumpSpeed;
+                coyoteTimeCounter = 0f;
+                hasJumped = true;
+            }
+    }
+    void UpdateCoyoteTime()
+    {
+       coyoteTimeCounter = (isOnFloor && !hasJumped)? coyoteTime : coyoteTimeCounter-Time.deltaTime;
+    }
+
+    
+
+    private void RunEffect()
+    {
+        if (runEffect == null)
+        {
+            return;
+        }
+
+        bool shouldPlay = isBoosting && isOnFloor;
+
+        if (shouldPlay && !runEffect.isPlaying)
+        {
+            runEffect.Play();
+        }
+        else if (!shouldPlay && runEffect.isPlaying)
+        {
             runEffect.Stop();
+        }
+    }
+
+    public void SetControlEnabled(bool allowControl)
+    {
+        if (canControlPlayer == allowControl) return;
+
+        canControlPlayer = allowControl;
+
+        moveInput = Vector2.zero;
+        isBoosting = false;
+
+        if (!allowControl)
+        {
+            if (runEffect != null)
+            {
+                runEffect.Stop(
+                    true,
+                    ParticleSystemStopBehavior.StopEmittingAndClear
+                );
+            }
+
+            if (surfaceEffector2D != null)
+            {
+                surfaceEffector2D.speed = baseSpeed;
+            }
         }
     }
 
@@ -92,6 +263,7 @@ public class PlayerControler : MonoBehaviour
         if(collision.otherCollider == feetCollider && collision.gameObject.layer == layerIndex)
         {
             isOnFloor = true;
+            hasJumped = false;
         }
     }
 
@@ -101,29 +273,6 @@ public class PlayerControler : MonoBehaviour
         if(collision.otherCollider == feetCollider && collision.gameObject.layer == layerIndex)
         {
             isOnFloor = false;
-        }
-    }
-
-    public void ApplyPowerUp(PowerUpScriptableObject powerUpData)
-    {
-        activePowerUps++; // Increment the count of active power-ups
-        if (powerUpData.PowerUpType == "Speed")
-        {
-            baseSpeed += powerUpData.PowerUpValue; // Increase the player's speed by the power-up value
-            bootsSpeed += powerUpData.PowerUpValue; // Increase the player's speed by the power-up value
-        }
-    }
-
-    public void DeactivatePowerUp(PowerUpScriptableObject powerUpData)
-    {
-        activePowerUps--; // Decrement the count of active power-ups
-        if(activePowerUps == 0)
-        {
-            if (powerUpData.PowerUpType == "Speed")
-            {
-                baseSpeed -= powerUpData.PowerUpValue; // Decrease the player's speed by the power-up value
-                bootsSpeed -= powerUpData.PowerUpValue; // Decrease the player's speed by the power-up value
-            }
         }
     }
 }

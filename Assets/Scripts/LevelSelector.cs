@@ -1,18 +1,94 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class LevelSelector : MonoBehaviour
 {
-    void Start()
+    [Serializable]
+    private class LevelEntry
     {
-        int unLockedLevel = PlayerPrefs.GetInt("unlockedLevel", 1); // Get the highest unlocked level from PlayerPrefs, default to 1 if not set
-        Transform levels = transform.GetChild(1); // Get the child transform that contains the level buttons
-        Debug.Log(unLockedLevel);
-        for (int i = 0; i < levels.childCount; i++)
+        [Min(1)] public int levelNumber = 1;
+
+        public Button button;
+
+        public int[] requiredCompleted = Array.Empty<int>();
+        public int[] requiredPerfect = Array.Empty<int>();
+    }
+
+    [SerializeField]
+    private LevelEntry[] levels = Array.Empty<LevelEntry>();
+
+    private void OnEnable()
+    {
+        Refresh();
+    }
+
+    public bool IsLevelUnlocked(int levelNumber)
+    {
+        foreach (LevelEntry entry in levels)
         {
-            Debug.Log(i < unLockedLevel);
-            Button levelButton = levels.GetChild(i).GetComponent<Button>(); // Get the Button component of each level button
-            levelButton.interactable = i < unLockedLevel; // Set the button's interactability based on the unlocked level
+            if (entry == null || entry.levelNumber != levelNumber)
+            {
+                continue;
+            }
+
+            foreach (int required in entry.requiredCompleted)
+            {
+                if (!CoinProgress.IsCompleted(required))
+                {
+                    return false;
+                }
+            }
+
+            foreach (int required in entry.requiredPerfect)
+            {
+                if (!CoinProgress.IsCompleted(required) ||
+                    !CoinProgress.IsPerfect(required))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        // Un nivel que no está configurado no puede seleccionarse.
+        return false;
+    }
+
+    public void Refresh()
+    {
+        foreach (LevelEntry entry in levels)
+        {
+            if (entry == null)
+            {
+                continue;
+            }
+
+            if (entry.button == null)
+            {
+                Debug.LogWarning(
+                    $"Falta asignar el botón del nivel {entry.levelNumber}.",
+                    this
+                );
+
+                continue;
+            }
+
+            entry.button.interactable =
+                IsLevelUnlocked(entry.levelNumber);
+        }
+    }
+
+    public IEnumerable<int> GetLevelNumbers()
+    {
+        foreach (LevelEntry entry in levels)
+        {
+            if (entry != null)
+            {
+                yield return entry.levelNumber;
+            }
         }
     }
 }

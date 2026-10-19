@@ -34,8 +34,35 @@ public class MenuManager : MonoBehaviour
 
     public void GoToLevel(int level)
     {
-        // Load the specified level scene when the player clicks the corresponding button
-        SceneManager.LoadScene("Level" + level);
+        if (!TryGetComponent<LevelSelector>(out var selector))
+        {
+            Debug.LogError(
+                "GoToLevel necesita LevelSelector en este mismo objeto.",
+                this
+            );
+
+            return;
+        }
+
+        if (!selector.IsLevelUnlocked(level))
+        {
+            Debug.Log($"El nivel {level} está bloqueado.");
+            return;
+        }
+
+        string sceneName = $"Level{level}";
+
+        if (!Application.CanStreamedLevelBeLoaded(sceneName))
+        {
+            Debug.LogWarning(
+                $"Añade la escena {sceneName} a la lista de compilación."
+            );
+
+            return;
+        }
+
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(sceneName);
     }
 
     public void SelectCharacter(int characterIndex)

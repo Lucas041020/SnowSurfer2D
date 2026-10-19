@@ -3,58 +3,76 @@ using UnityEngine.SceneManagement;
 
 public class FinishLine : MonoBehaviour
 {
-    [SerializeField] private float reloadDelay;
+    [SerializeField, Min(0f)]
+    private float reloadDelay = 1f;
+
     [SerializeField] private ParticleSystem finishEffect;
-    
-    private int currentLevel = 1;
-    private int totalLevels = 2;
+    [SerializeField] private LevelFlow levelFlow;
+    [SerializeField] private CoinManager coinManager;
+
+    [SerializeField]
+    private string levelSelectionScene = "SelectLevel";
+
     private bool hasFinished;
-    private string nextScene;
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (hasFinished) return;
-
-        Rigidbody2D body = other.attachedRigidbody;
-        if (body == null || !body.CompareTag("Player")) return;
-
-        PlayerControler player = body.GetComponent<PlayerControler>();
-        if (player == null || !player.CanControlPlayer) return;
-
-        if (currentLevel < 1 || currentLevel > totalLevels)
+        if (hasFinished)
         {
-            Debug.LogError("Invalid level configuration.", this);
             return;
         }
 
-        int nextLevel = currentLevel + 1;
-        nextScene = nextLevel <= totalLevels
-            ? $"Level{nextLevel}"
-            : "Menu";
+        Rigidbody2D body = other.attachedRigidbody;
 
-        if (!Application.CanStreamedLevelBeLoaded(nextScene))
+        if (body == null ||
+            !body.CompareTag("Player") ||
+            !body.TryGetComponent<PlayerControler>(out _))
         {
-            Debug.LogError($"Scene unavailable: {nextScene}", this);
+            return;
+        }
+
+        if (levelFlow == null ||
+            coinManager == null ||
+            !coinManager.IsReady)
+        {
+            Debug.LogError(
+                "Revisa LevelFlow y CoinManager en la meta.",
+                this
+            );
+
+            return;
+        }
+
+        if (!Application.CanStreamedLevelBeLoaded(
+            levelSelectionScene))
+        {
+            Debug.LogError(
+                $"La escena {levelSelectionScene} no está disponible.",
+                this
+            );
+
+            return;
+        }
+
+        if (!levelFlow.TryCompleteLevel())
+        {
             return;
         }
 
         hasFinished = true;
-        player.CanControlPlayer = false;
+        coinManager.SaveCompletedRun();
 
-        int highestUnlocked = Mathf.Clamp(
-            PlayerPrefs.GetInt("unlockedLevel", 1), 1, totalLevels);
-        int candidate = Mathf.Min(nextLevel, totalLevels);
+        if (finishEffect != null)
+        {
+            finishEffect.Play();
+        }
 
-        PlayerPrefs.SetInt("unlockedLevel",
-            Mathf.Max(highestUnlocked, candidate));
-        PlayerPrefs.Save();
-
-        if (finishEffect != null) finishEffect.Play();
-        Invoke(nameof(NextLevel), Mathf.Max(0f, reloadDelay));
+        Invoke(nameof(ReturnToLevelSelection), reloadDelay);
     }
 
-    private void NextLevel()
+    private void ReturnToLevelSelection()
     {
-        SceneManager.LoadScene(nextScene);
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(levelSelectionScene);
     }
 }
